@@ -5,29 +5,44 @@ project(tests
 	LANGUAGES CXX
 )
 
-add_executable(tests)
-
-set_target_properties(tests
-	PROPERTIES
-	LINKER_LANGUAGE CXX
+add_executable(tests unit/test_honesty.cpp)
+set_target_properties(tests PROPERTIES
 	CXX_STANDARD 23
 	CXX_STANDARD_REQUIRED ON
 	CXX_EXTENSIONS NO
 )
-
-target_link_libraries(tests
-	PRIVATE
+target_link_libraries(tests PRIVATE
 	synodic::portability
-	GTest::gtest
-	GTest::gtest_main
+	synodic::honesty_testing
+	synodic::honesty_main
 )
-
-include(GoogleTest)
-gtest_discover_tests(tests)
-
-add_subdirectory(
-	unit
+if(COMMAND cppython_apply_test_runtime)
+	cppython_apply_test_runtime(tests)
+endif()
+foreach(_test IN ITEMS
+	"platform.has_valid_id|Platform.HasValidID"
+	"platform.id_matches_name|Platform.IDMatchesName"
+	"compiler.has_valid_id|Compiler.HasValidID"
+	"compiler.id_matches_name|Compiler.IDMatchesName"
+	"compiler.version_is_reasonable|Compiler.VersionIsReasonable"
+	"compiler.capabilities_are_consistent|Compiler.CapabilitiesAreConsistent"
+	"architecture.has_valid_id|Architecture.HasValidID"
+	"architecture.pointer_size_is_consistent|Architecture.PointerSizeIsConsistent"
+	"architecture.id_matches_name|Architecture.IDMatchesName"
+	"build.assertions_match_ndebug|Build.AssertionsMatchNdebug"
 )
+	string(REPLACE "|" ";" _names "${_test}")
+	list(GET _names 0 _honesty_name)
+	list(GET _names 1 _ctest_name)
+	string(REPLACE "." "\\." _match "${_honesty_name}")
+	discover_tests(COMMAND tests
+		DISCOVERY_ARGS list
+		DISCOVERY_MATCH "^${_match}$"
+		TEST_NAME "${_ctest_name}"
+		TEST_ARGS --filter "${_honesty_name}"
+		BUILD_DEPENDS tests
+	)
+endforeach()
 
 if(CMAKE_CONFIGURATION_TYPES)
 	set(_test_is_multi_config ON)

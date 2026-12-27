@@ -52,7 +52,7 @@ if(BUILD_TESTING AND EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/tests)
 	# Do not include CTest because it adds targets and integrations we do not want to support
 	enable_testing()
 
-	find_package(GTest REQUIRED)
+	find_package(honesty CONFIG REQUIRED)
 
 	add_subdirectory(
 		tests

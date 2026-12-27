@@ -30,6 +30,8 @@ class MyProject(CPPythonBase):
 
     def package_info(self):
         self.cpp_info.set_property("cmake_find_mode", "none")
+        self.cpp_info.set_property("cmake_file_name", "portability")
+        self.cpp_info.set_property("cmake_target_name", "synodic::portability")
         self.cpp_info.builddirs = ["lib/cmake/portability"]
 
     def export_sources(self):
